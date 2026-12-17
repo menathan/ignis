@@ -66,6 +66,8 @@ OBSIDIAN_DIR="/app/obsidian-app"
 OBSIDIAN_PIN="${IGNIS_OBSIDIAN_PIN:?IGNIS_OBSIDIAN_PIN is not set}"
 OBSIDIAN_STAMP="$OBSIDIAN_DIR/.obsidian-version"
 ASAR="/app/node_modules/.bin/asar"
+# One line per Obsidian version this image may download: "<version> <sha256>".
+OBSIDIAN_SHA256S="${OBSIDIAN_SHA256S:-/app/apps/ignis-server/scripts/obsidian-sha256.txt}"
 
 # OBSIDIAN_VERSION may raise the pin, never lower it.
 if [ -z "$OBSIDIAN_VERSION" ] || [ "$OBSIDIAN_VERSION" = "$OBSIDIAN_PIN" ]; then
@@ -132,6 +134,20 @@ if [ ! -f "$OBSIDIAN_DIR/index.html" ] || [ "$installed_version" != "$OBSIDIAN_V
 
     curl -fSL "https://github.com/obsidianmd/obsidian-releases/releases/download/v${OBSIDIAN_VERSION}/obsidian-${OBSIDIAN_VERSION}.asar.gz" \
       -o /tmp/obsidian.asar.gz
+
+    # The download must match the SHA-256 recorded for its version; a version
+    # with none recorded is refused.
+    expected="$(awk -v v="$OBSIDIAN_VERSION" '$1 == v { print $2 }' "$OBSIDIAN_SHA256S")"
+    actual="$(sha256sum /tmp/obsidian.asar.gz | cut -d' ' -f1)"
+    if [ -z "$expected" ]; then
+      rm -f /tmp/obsidian.asar.gz
+      refuse_package "no SHA-256 is recorded for Obsidian ${OBSIDIAN_VERSION} in $OBSIDIAN_SHA256S."
+    fi
+    if [ "$actual" != "$expected" ]; then
+      rm -f /tmp/obsidian.asar.gz
+      refuse_package "Obsidian ${OBSIDIAN_VERSION}'s download has SHA-256 $actual, not the recorded $expected."
+    fi
+    echo "[ignis] Obsidian ${OBSIDIAN_VERSION}'s download matches its recorded SHA-256."
 
     echo "[ignis] Unpacking asar..."
     gunzip /tmp/obsidian.asar.gz
