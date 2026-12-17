@@ -126,7 +126,9 @@ function isWithin(child, base) {
 // Strips leading slashes so paths from the client are always treated as relative to the vault root.
 // Rejects nullish input so missing-field bugs in callers don't silently target the vault root.
 function resolveVaultPath(vaultRoot, relativePath) {
-  if (relativePath === null || relativePath === undefined) {
+  // A path that is not a string (`?path[x]=1`, `{"path": 1}`) is refused here:
+  // `replace` below would throw outside the route's try and end the process.
+  if (typeof relativePath !== "string") {
     return null;
   }
 

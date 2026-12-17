@@ -75,6 +75,12 @@ describe("resolveVaultPath", () => {
     expect(resolveVaultPath(root, "")).toBe(path.resolve(root));
   });
 
+  it("refuses a path that is not a string", () => {
+    expect(resolveVaultPath(root, { x: "1" })).toBeNull();
+    expect(resolveVaultPath(root, ["notes"])).toBeNull();
+    expect(resolveVaultPath(root, 1)).toBeNull();
+  });
+
   it("allows a path that equals the vault root exactly", () => {
     expect(resolveVaultPath(root, "")).toBe(path.resolve(root));
   });
