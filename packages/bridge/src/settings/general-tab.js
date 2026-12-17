@@ -1,5 +1,4 @@
 import { setIcon } from "obsidian";
-import { checkForUpdate } from "../update-check.js";
 import { savedFormat } from "../tab-title.js";
 import * as serverSettings from "./server-settings.js";
 import { numberField, listField } from "./server-setting-fields.js";
@@ -104,12 +103,6 @@ function addHeader(containerEl) {
     cls: "ignis-header-version",
   });
 
-  const updateIndicator = versionCol.createEl("a", {
-    text: "Checking...",
-    cls: "ignis-update-indicator",
-    attr: { target: "_blank", rel: "noopener noreferrer" },
-  });
-
   const githubLink = right.createEl("a", {
     cls: "ignis-github-link",
     href: GITHUB_URL,
@@ -119,16 +112,6 @@ function addHeader(containerEl) {
   githubLink.createEl("img", {
     cls: "ignis-github-icon",
     attr: { src: "/assets/github.svg", alt: "GitHub" },
-  });
-
-  checkForUpdate(version).then((latest) => {
-    if (latest) {
-      updateIndicator.textContent = `v${latest.version} available`;
-      updateIndicator.addClass("ignis-update-available");
-      updateIndicator.href = latest.url;
-    } else {
-      updateIndicator.textContent = "Up to date";
-    }
   });
 }
 
