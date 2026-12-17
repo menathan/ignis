@@ -171,7 +171,10 @@ fi
 # Must run after the Obsidian install, which unpacks as root.
 mkdir -p /app/data
 # Best-effort: a read-only or root_squash mount forbids chown, but PUID/PGID may already have access.
-for dir in /app/obsidian-app /app/data /vaults; do
+# /vaults is left as it is: run with PUID/PGID set to the vaults' owner, and no
+# file there needs a new owner, while a walk of every file at each start is slow
+# and changes the owner of any file PUID/PGID does not own.
+for dir in /app/obsidian-app /app/data; do
   chown -R "$PUID:$PGID" "$dir" 2>/dev/null || echo "[ignis] WARNING: could not chown $dir (read-only mount or NFS root_squash); continuing. Ensure PUID/PGID can read+write it."
 done
 
