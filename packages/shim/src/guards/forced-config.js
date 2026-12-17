@@ -104,7 +104,7 @@ export function forceConfigValue(path, key, value, onRefused) {
         config[key] = diskValue;
       }
 
-      return JSON.stringify(config);
+      return JSON.stringify(config, null, 2);
     } catch {
       return data;
     }

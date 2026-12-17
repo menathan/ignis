@@ -24,7 +24,7 @@ async function migratePluginFromVault(vaultPath, vaultName, pluginId) {
       const filtered = list.filter((id) => id !== pluginId);
 
       if (filtered.length !== list.length) {
-        await fs.promises.writeFile(cpFile, JSON.stringify(filtered));
+        await fs.promises.writeFile(cpFile, JSON.stringify(filtered, null, 2));
         didWork = true;
       }
     }

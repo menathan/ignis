@@ -36,7 +36,7 @@ registerWriteTransform(WORKSPACES_PATH, (content) => {
 
     if (parsed.active !== original) {
       parsed.active = original;
-      return JSON.stringify(parsed);
+      return JSON.stringify(parsed, null, 2);
     }
   } catch {}
 
@@ -80,7 +80,7 @@ export function loadPresetIfRequested() {
     }
 
     // Path resolver routes this write to workspace.<name>.json.
-    fsShim.writeFileSync(WORKSPACE_PATH, JSON.stringify(preset), "utf-8");
+    fsShim.writeFileSync(WORKSPACE_PATH, JSON.stringify(preset, null, 2), "utf-8");
     console.log("[ignis] Loaded preset for workspace:", window.__workspaceName);
   } catch (e) {
     console.warn("[ignis] Failed to load preset:", e);
