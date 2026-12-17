@@ -217,3 +217,8 @@ Commit 9c55e7fa94a3bc49b5780cf9c2fb069cc644b728, audited 2026-12-17. Ignis is fi
 - **No runtime install of `obsidian-headless`.** The start script no longer runs `npm install -g obsidian-headless`. Headless Sync reports it is not installed.
 - **Obsidian's download is checked.** The start script compares the download's SHA-256 with the line for its version in `apps/ignis-server/scripts/obsidian-sha256.txt`, and refuses a mismatch or a version with no line, including one `OBSIDIAN_VERSION` raises the pin to.
 - **Settings files are written indented by two spaces**, as the desktop app writes them: `packages/shim/src/guards/forced-config.js` (`app.json`, `appearance.json`), `packages/shim/src/workspace.js` (`workspaces.json`, `workspace.<name>.json`) and `apps/ignis-server/server/plugin-system/migrate-bridge.js` (`community-plugins.json`).
+- **A path that is not a string is refused.** `resolveVaultPath` in `packages/server-core/src/path-utils.js` returns no path for it, so the route answers 403 instead of the process ending.
+- **The vaults keep their owners.** The start script no longer runs `chown -R` on `/vaults`; it runs with `PUID`/`PGID` set to the vaults' owner.
+- **The base image is pinned by digest**, `node:22.23.4-slim@sha256:5ec23b7c…3d96d`, in both stages of `apps/ignis-server/Dockerfile`.
+
+Not patched: writes stay in place (no temporary file and rename), as upstream and the desktop app write them.
