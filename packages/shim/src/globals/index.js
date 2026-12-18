@@ -3,6 +3,7 @@ import { installBuffer } from "./buffer.js";
 import { installFetchShim } from "./fetch.js";
 import {
   installElectronWindow,
+  installNoFrameElement,
   installWindowClose,
   installWindowOpen,
 } from "./window.js";
@@ -60,6 +61,7 @@ export function installGlobals() {
   installBuffer();
   installFetchShim();
   installElectronWindow();
+  installNoFrameElement();
   installWindowClose();
   installWindowOpen();
   installWebview();

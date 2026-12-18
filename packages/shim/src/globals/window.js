@@ -12,6 +12,17 @@ export function installElectronWindow() {
   window.electronWindow = windowShim._current();
 }
 
+// Obsidian places a menu by walking up window.frameElement, reading each frame element's `win`,
+// which only an element of Obsidian's own documents has. A page framed by another page of the same
+// origin would hand Obsidian that page's frame element, and every menu would fail to open, so
+// Obsidian's window has no frame element, as its Electron window has none.
+export function installNoFrameElement() {
+  Object.defineProperty(window, "frameElement", {
+    configurable: true,
+    get: () => null,
+  });
+}
+
 export function installWindowClose() {
   window.close = function () {
     console.log("[ignis] window.close() blocked");
