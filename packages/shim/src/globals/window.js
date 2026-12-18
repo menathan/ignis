@@ -1,8 +1,16 @@
 import {
   registerPopupWindow,
   unregisterPopupWindow,
+  windowShim,
 } from "../electron/remote/window.js";
 import { showVaultManager } from "../ui-registry.js";
+
+// Obsidian reaches its own window through window.electronWindow, as when it focuses a leaf while
+// the page lacks focus: a page in a background tab, or one framed in another page. In a browser
+// that window is the window shim's.
+export function installElectronWindow() {
+  window.electronWindow = windowShim._current();
+}
 
 export function installWindowClose() {
   window.close = function () {
