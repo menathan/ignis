@@ -6,6 +6,7 @@ import {
 } from "./fs/transforms.js";
 
 const WORKSPACE_PATH = ".obsidian/workspace.json";
+const MOBILE_WORKSPACE_PATH = ".obsidian/workspace-mobile.json";
 const WORKSPACES_PATH = ".obsidian/workspaces.json";
 
 // A workspace name from the URL flows into the per-workspace state-file path, so constrain it.
@@ -13,10 +14,19 @@ export function isValidWorkspaceName(name) {
   return /^[A-Za-z0-9 _.-]{1,64}$/.test(name);
 }
 
-// Redirect workspace.json to a per-name file when a workspace is active in this tab.
+// The per-name state file of a tab's workspace: Obsidian's desktop layout keeps its state in
+// workspace.json and its mobile layout, which narrow tabs boot into, in workspace-mobile.json.
+// Null for any other path.
+export function workspaceStatePath(path, name) {
+  if (path === WORKSPACE_PATH) return `.obsidian/workspace.${name}.json`;
+  if (path === MOBILE_WORKSPACE_PATH) return `.obsidian/workspace-mobile.${name}.json`;
+  return null;
+}
+
+// Redirect the layout's state file to a per-name file when a workspace is active in this tab.
 registerPathResolver(
-  (path) => path === WORKSPACE_PATH && !!window.__workspaceName,
-  () => `.obsidian/workspace.${window.__workspaceName}.json`,
+  (path) => !!window.__workspaceName && workspaceStatePath(path, window.__workspaceName) !== null,
+  (path) => workspaceStatePath(path, window.__workspaceName),
 );
 
 // Keep workspaces.json's active field at the canonical value on disk so other tabs see a stable state.
