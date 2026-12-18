@@ -131,3 +131,31 @@ describe("closeVaultSockets", () => {
     await freshClosed;
   });
 });
+
+describe("verifyClient", () => {
+  it("refuses an upgrade it rejects with 401, before the handshake", async () => {
+    const server = http.createServer();
+    const wss = setupWebSocket(server, {
+      getVaultPath: () => null,
+      verifyClient: (info) => info.req.headers["x-ignis-access-token"] === "right",
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const url = `ws://127.0.0.1:${server.address().port}/ws?vault=v`;
+    const status = (headers) =>
+      new Promise((resolve) => {
+        const ws = new WebSocket(url, { headers });
+        ws.on("unexpected-response", (_req, res) => resolve(res.statusCode));
+        ws.on("open", () => {
+          ws.close();
+          resolve("open");
+        });
+      });
+
+    expect(await status({})).toBe(401);
+    expect(await status({ "x-ignis-access-token": "wrong" })).toBe(401);
+    expect(await status({ "x-ignis-access-token": "right" })).toBe("open");
+
+    wss.close();
+    await new Promise((resolve) => server.close(resolve));
+  });
+});

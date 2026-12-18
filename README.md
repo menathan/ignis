@@ -23,6 +23,8 @@
   </p>
 </section>
 
+> **This fork** ([menathan/ignis](https://github.com/menathan/ignis)): with `IGNIS_ACCESS_TOKEN` set in the environment, the server refuses every request and WebSocket that doesn't carry that value in its `X-Ignis-Access-Token` header, with `401`. Unset or empty, it answers as upstream does. `docs/audit.md` lists this fork's patches.
+
 ## What is this
 
 Ignis is a compatibility shim that provides browser-compatible implementations of the Electron APIs used by Obsidian, allowing Obsidian to run in a standard browser while keeping your vault on the server. Obsidian is not included in or distributed with this project. The Docker container downloads Obsidian directly from its official source on first run.

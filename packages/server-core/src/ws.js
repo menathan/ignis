@@ -24,7 +24,7 @@ function heartbeatSweep(clients) {
 }
 
 function setupWebSocket(server, opts = {}) {
-  const { getVaultPath, originAllowlist } = opts;
+  const { getVaultPath, originAllowlist, verifyClient } = opts;
 
   if (typeof getVaultPath !== "function") {
     throw new Error("setupWebSocket: opts.getVaultPath is required");
@@ -32,7 +32,12 @@ function setupWebSocket(server, opts = {}) {
 
   const originSet = toOriginSet(originAllowlist);
 
-  const wss = new WebSocketServer({ server, path: "/ws" });
+  // verifyClient refuses an upgrade before the handshake: ws answers its false with 401.
+  const wss = new WebSocketServer({
+    server,
+    path: "/ws",
+    ...(verifyClient ? { verifyClient } : {}),
+  });
 
   // Global message handlers: type -> handler(msg, ws).
   wss.messageHandlers = new Map();

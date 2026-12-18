@@ -4,6 +4,7 @@ const compression = require("compression");
 const config = require("./config");
 const settings = require("./settings");
 const { bodyLimits } = require("./body-limits");
+const { accessTokenOk, accessTokenMiddleware } = require("./access-token");
 const { errorHandler } = require("./error-handler");
 const { cacheControlFor } = require("./static/cache-headers");
 const { buildIndexHtml } = require("./static/index-html");
@@ -43,8 +44,13 @@ const ANSI_YELLOW = "\x1b[33m";
 const ANSI_GREEN = "\x1b[32m";
 const ANSI_RESET = "\x1b[0m";
 
+// The access secret the app in front of Ignis makes at each start; with it set,
+// a request or WebSocket without it is refused before any route runs.
+const accessToken = process.env.IGNIS_ACCESS_TOKEN || "";
+
 const app = express();
 
+app.use(accessTokenMiddleware(accessToken));
 app.use(bodyLimits());
 app.use(compression());
 
@@ -161,6 +167,7 @@ const server = app.listen(config.port, async () => {
 const wss = setupWebSocket(server, {
   getVaultPath: config.getVaultPath,
   originAllowlist: settings.get("wsOrigins"),
+  verifyClient: (info) => accessTokenOk(info.req.headers, accessToken),
 });
 vaultLifecycle.setWss(wss);
 
